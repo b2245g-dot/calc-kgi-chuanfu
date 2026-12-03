@@ -405,6 +405,17 @@ function run(){
 }
 
 run();
+
+// 改任何一格數字或選項，表格自動重算（不用再按「重新試算」）
+(function(){
+  let t=null;
+  const again=()=>{ clearTimeout(t); t=setTimeout(()=>{ try{ run(); }catch(e){} },350); };
+  document.querySelectorAll('.fld input, .fld select').forEach(el=>{
+    el.addEventListener('input',again);
+    el.addEventListener('change',again);
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ clearTimeout(t); run(); el.blur(); } });
+  });
+})();
 </script>
 </body>
 </html>
