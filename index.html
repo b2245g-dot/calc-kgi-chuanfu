@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>凱基人壽 一生傳富變額壽險 — 試算計算機</title>
+<style>
+  :root{
+    --kgi:#003b6f; --kgi2:#0a5aa0; --gold:#b8894a; --line:#d9e2ec;
+    --bg:#f4f6f9; --ink:#1c2b3a; --muted:#5b6b7b; --hi:#eef4fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+
+  .head{background:linear-gradient(135deg,var(--kgi),var(--kgi2));color:#fff;
+    border-radius:14px;padding:22px 26px;box-shadow:0 6px 22px rgba(0,59,111,.18)}
+  .head h1{margin:0;font-size:22px;letter-spacing:.5px}
+  .head .sub{opacity:.9;font-size:13px;margin-top:6px}
+  .doc{opacity:.8;font-size:12px;margin-top:4px}
+
+  .warn{background:#fff7e6;border:1px solid #f0d18a;color:#7a5a10;
+    border-radius:10px;padding:10px 14px;font-size:13px;margin:14px 0 22px}
+  .warn b{color:#8a5a00}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;margin-bottom:22px;box-shadow:0 2px 10px rgba(20,40,70,.04)}
+  .panel h2{margin:0 0 16px;font-size:16px;color:var(--kgi);
+    border-left:4px solid var(--gold);padding-left:10px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+  .fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .fld input,.fld select{width:100%;padding:9px 11px;border:1px solid #cdd7e2;border-radius:8px;
+    font-size:15px;background:#fff;color:var(--ink)}
+  .fld input:focus,.fld select:focus{outline:none;border-color:var(--kgi2);box-shadow:0 0 0 3px rgba(10,90,160,.12)}
+  .hint{font-size:11px;color:var(--muted);margin-top:4px}
+
+  .scen{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
+  .scen .fld label{color:var(--kgi);font-weight:700}
+
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+  .card{background:var(--hi);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card .k{font-size:12px;color:var(--muted)}
+  .card .v{font-size:19px;font-weight:700;color:var(--kgi);margin-top:2px}
+
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:820px}
+  /* 表格數字改用數字天生等寬的字型，每一格數字大小寬度一致 */
+  tbody td{font-family:"Helvetica Neue",Arial,"PingFang TC",sans-serif;
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:.2px}
+  thead th{background:var(--kgi);color:#fff;font-weight:700;padding:8px 6px;text-align:center;
+    position:sticky;top:0;white-space:nowrap;font-size:12px}
+  thead tr.grp th{background:var(--kgi2);font-size:12px}
+  /* 情境欄的表頭：用飽和底色＋白字，看得清楚 */
+  thead th.ha{background:#1e5c95;color:#fff}
+  thead th.hb{background:#9c6b2e;color:#fff}
+  thead th.grpA{background:#154e82;color:#fff}
+  thead th.grpB{background:#845821;color:#fff}
+  /* 表身兩情境的淡底色 */
+  tbody td.sc-a{background:#eaf3fc}
+  tbody td.sc-b{background:#fbf1e3}
+  tbody td{padding:6px 8px;text-align:right;border-bottom:1px solid #eef2f6;white-space:nowrap}
+  tbody td.c{text-align:center}
+  tbody tr:hover td{background:#fffbe9}
+  tbody tr.milestone td{border-top:2px solid var(--gold)}
+  .lapse{color:#b3261e;font-weight:700}
+  .neg{color:#c0392b}
+  tbody td.irr{font-weight:600}
+  tbody td.fee{color:#2e7d32;font-weight:600}   /* 費用佔比用綠字，強調「很少」 */
+
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{border:none;border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+  .primary{background:var(--kgi);color:#fff}
+  .ghost{background:#eef2f7;color:var(--kgi)}
+  button:active{transform:translateY(1px)}
+
+  .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
+  .note b{color:var(--ink)}
+  .swipehint{display:none;font-size:12px;color:var(--muted);text-align:center;margin:0 0 6px}
+  /* 平板（直拿）和手機：同一張完整表，手指左右滑；保單年度那欄固定在左邊 */
+  @media (max-width:1024px){
+    .swipehint{display:block}
+    #tbl tbody td:first-child,#tbl thead tr:first-child th:first-child{position:sticky;left:0;z-index:3;
+      box-shadow:2px 0 3px rgba(0,0,0,.10)}
+    #tbl tbody td:first-child{background:#fff;z-index:2}
+    #tbl{font-size:14px}
+    #tbl thead th{font-size:12.5px}
+    .fld input,.fld select{font-size:16px}
+  }
+  @media (max-width:760px){
+    body{font-size:14px}
+    .wrap{padding:12px 10px 50px}
+    .head{padding:16px 16px;border-radius:12px}
+    .head h1{font-size:18px}
+    .head .sub{font-size:12px}
+    .doc{font-size:11px}
+    .warn{font-size:12px;padding:9px 11px;margin:10px 0 14px}
+    .panel{padding:16px 14px;border-radius:12px;margin-bottom:14px}
+    .panel h2{font-size:15px;margin-bottom:12px}
+    .grid{grid-template-columns:1fr 1fr;gap:12px}
+    .fld input,.fld select{font-size:16px;padding:10px}   /* 16px 以上 iPhone 才不會自動放大 */
+    .scen{gap:12px}
+    .btns button{flex:1}
+    .summary{grid-template-columns:1fr 1fr;gap:8px}
+    .card{padding:10px 11px}
+    .card .v{font-size:16px}
+    .note{font-size:12px}
+    #tbl{font-size:12.5px}
+    #tbl thead th{font-size:11.5px;padding:7px 5px}
+    #tbl tbody td{padding:6px 6px}
+  }
+  @media (max-width:340px){
+    .grid{grid-template-columns:1fr}
+  }
+  @media print{
+    body{background:#fff}.warn,.btns,.head{box-shadow:none}
+    .panel{break-inside:avoid;box-shadow:none}
+    thead th{position:static}
+    .swipehint{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>凱基人壽 一生傳富變額壽險</h1>
+    <div class="sub">保單利益／費用明細表 · 壽險保障金額 · 保單帳戶價值表（躉繳）</div>
+    <div class="doc">商品型態：戊型　·　計價幣別：新臺幣／元　·　備查文號：114.12.25 凱壽商二字第1143000171號</div>
+  </div>
+
+  <div class="warn">
+    ⚠️ <b>這是自製試算工具</b>，計算引擎經與凱基官方公版試算表逐年比對、數字完全吻合，但<b>非凱基官方正式文件</b>，僅供內部研究與教學使用，<b>不得作為正式建議書提供客戶簽約</b>。正式試算請以凱基官方系統輸出為準。
+  </div>
+
+  <div class="panel">
+    <h2>被保險人與保單條件</h2>
+    <div class="grid">
+      <div class="fld">
+        <label>性別</label>
+        <select id="sex"><option value="M">男</option><option value="F">女</option></select>
+      </div>
+      <div class="fld">
+        <label>投保年齡（保險年齡）</label>
+        <input id="age" type="number" value="65" min="15" max="80">
+        <div class="hint">投保年齡限制：15～80 歲</div>
+      </div>
+      <div class="fld">
+        <label>躉繳目標保險費（元）</label>
+        <input id="prem" type="number" value="300000" step="10000" oninput="updateFaceRange()">
+        <div class="hint">目標保費限制：300,000～181,818,181</div>
+      </div>
+      <div class="fld">
+        <label>基本保額（元）</label>
+        <input id="face" type="number" value="330000" step="10000" oninput="checkFace()">
+        <div class="hint" id="faceHint"></div>
+      </div>
+      <div class="fld">
+        <label>試算至保險年齡</label>
+        <input id="endage" type="number" value="100" min="66" max="110">
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px">兩組假設投資報酬率情境（可自由輸入，例如 10、20、-5）</h2>
+    <div class="scen">
+      <div class="fld">
+        <label>情境 A ─ 假設年報酬率（%）</label>
+        <input id="rA" type="number" value="5" step="0.5">
+      </div>
+      <div class="fld">
+        <label>情境 B ─ 假設年報酬率（%）</label>
+        <input id="rB" type="number" value="2" step="0.5">
+      </div>
+    </div>
+
+    <div class="btns" style="margin-top:18px">
+      <button class="primary" onclick="run()">重新試算</button>
+      <button class="ghost" onclick="window.print()">列印 / 存 PDF</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>投保當年重點</h2>
+    <div class="summary" id="summary"></div>
+    <div class="note" id="firstyearNote"></div>
+  </div>
+
+  <div class="panel">
+    <h2>逐年試算表</h2>
+    <div class="swipehint">👉 表格可以用手指左右滑，看完整欄位（情境 A、情境 B 都在同一張）</div>
+    <div class="tblwrap">
+      <table id="tbl">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>欄位說明．</b>
+      年度末保單帳戶價值＝當年最後一個月月底的投資帳戶餘額；
+      年度末解約金＝帳戶價值扣掉當年度解約費用後可領回的金額；
+      年度末壽險保障＝身故時給付金額，為「基本保額」與「保單帳戶價值」取大者。<br>
+      <b>IRR 實際報酬．</b>
+      以「年度末保單帳戶價值 ÷ 累積所繳保費」換算成的年化報酬率（客戶不解約，看帳戶價值）——扣掉費用後每年實際的年化報酬，會逐年接近假設報酬率。<br>
+      <b>總報酬率．</b>
+      年度末保單帳戶價值 ÷ 累積所繳保費 −1——這筆錢從投保到現在總共成長了多少百分比（不年化、看累積總報酬）。<br>
+      <b>費用佔比．</b>
+      當年度（保險成本＋保單管理費）÷ 年度末保單帳戶價值——顯示這一年費用只佔帳上金額的多少百分比（客戶不解約，故用帳戶價值、不受解約費用影響），
+      多半第1年約 3%、第4年起趨近 0%。<br>
+      <b>費用結構．</b>
+      每月自帳戶扣除三筆：①保險成本（依保險年齡、性別查表，以危險保額計算）②固定保單管理費（躉繳保費未達 244 萬時，整張保單每月 100 元；達 244 萬以上免收）
+      ③帳戶價值 × 管理費率（第1年月率 0.26%、第2年 0.25%、第3年 0.24%、第4年起 0%）。
+      扣費後帳戶再以假設報酬率月複利成長。<br>
+      <b>解約費用率．</b>第1年 13%、第2年 11%、第3年 10%、第4年 4%、第5年起 0%。
+    </div>
+  </div>
+
+</div>
+
+<script>
+const COI_MALE=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 19, 21, 23, 24, 26, 28, 30, 33, 35, 38, 41, 44, 48, 51, 55, 59, 64, 70, 76, 83, 91, 100, 111, 122, 135, 150, 168, 188, 209, 232, 258, 287, 320, 354, 392, 433, 479, 530, 584, 643, 708, 781, 862, 952, 1050, 1156, 1273, 1400, 1538, 1686, 1847, 2021, 2209, 2410, 2625, 2853, 3099, 3359, 3631, 3915, 4210, 4689, 5615, 8333];
+const COI_FEMALE=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 11, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 25, 27, 30, 33, 36, 40, 46, 52, 59, 67, 76, 87, 100, 115, 130, 149, 171, 196, 223, 253, 287, 326, 369, 417, 470, 531, 602, 681, 770, 871, 983, 1109, 1249, 1404, 1575, 1765, 1974, 2203, 2454, 2727, 3022, 3340, 3679, 4036, 4409, 4793, 5312, 6141, 8333];
+
+const SURRENDER={1:0.13,2:0.11,3:0.10,4:0.04};   // 其餘年度 0
+const MGMT={1:0.0026,2:0.0025,3:0.0024};          // 其餘年度 0
+const FIXED_FEE=100;                               // 每月固定保單管理費（新臺幣）
+const FEE_THRESHOLD=2440000;                        // 保費門檻：躉繳保費低於此金額，整張保單每月收 100 元；達門檻以上免收
+// 門檻法則倍率（依投保年齡）：最低基本保額 = 躉繳保費 × 此倍率
+const THRESH=[1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.02, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+const FACE_FLOOR=100000;        // 最低保額 10 萬
+const FACE_CAP=200000000;       // 保額絕對上限 2 億
+const MAX_MULT=20;              // 保額最高 = 保費 × 20 倍（槓桿上限）
+
+function threshRatio(age){
+  const i=Math.max(0,Math.min(age,THRESH.length-1));
+  return THRESH[i];
+}
+// 依保費與投保年齡，算出門檻法則下的最低基本保額（無條件進位到千元，且不低於 10 萬）
+function minFace(prem,age){
+  const raw=prem*threshRatio(age);
+  return Math.max(FACE_FLOOR, Math.ceil(raw/1000)*1000);
+}
+// 最高基本保額 = 保費 × 20，且不超過 2 億
+function maxFace(prem){
+  return Math.min(FACE_CAP, prem*MAX_MULT);
+}
+// 保費／年齡變動時：更新保額可選區間，並自動帶入最低保額
+function updateFaceRange(){
+  const prem=+document.getElementById('prem').value;
+  const age=+document.getElementById('age').value;
+  const mn=minFace(prem,age);
+  document.getElementById('face').value=mn;
+  checkFace();
+}
+// 檢查目前保額是否落在合法區間，並提示
+function checkFace(){
+  const prem=+document.getElementById('prem').value;
+  const age=+document.getElementById('age').value;
+  const face=+document.getElementById('face').value;
+  const mn=minFace(prem,age);
+  const mx=maxFace(prem);
+  const hint=document.getElementById('faceHint');
+  const ratio=threshRatio(age);
+  const rangeTxt=`此保費／${age}歲下，基本保額可選區間：<b>${fmt(mn)}</b> ～ <b>${fmt(mx)}</b> 元（門檻倍率 ×${ratio}）`;
+  if(face<mn){
+    hint.innerHTML=`<span style="color:#b3261e;font-weight:700">⚠ 保額低於門檻法則下限 ${fmt(mn)} 元</span>　${rangeTxt}`;
+  }else if(face>mx){
+    hint.innerHTML=`<span style="color:#b3261e;font-weight:700">⚠ 保額超過上限 ${fmt(mx)} 元</span>　${rangeTxt}`;
+  }else{
+    hint.innerHTML=rangeTxt;
+  }
+}
+
+function coiRate(insAge,sex){
+  const t=(sex==='M')?COI_MALE:COI_FEMALE;
+  const i=Math.max(0,Math.min(insAge,t.length-1));
+  return t[i];
+}
+
+// 逐月帳戶價值滾動引擎（與官方公版試算表逐年比對，0 誤差）
+function simulate(issueAge,sex,face,premium,annualReturn,years){
+  const mf=Math.pow(1+annualReturn,1/12);
+  // 固定管理費依「保費」決定，整張保單固定：躉繳保費未達門檻→每月100元，達門檻→免收
+  const monthlyFixed=(premium<FEE_THRESHOLD)?FIXED_FEE:0;
+  let AV=0; const out=[]; let lapsed=false;
+  for(let py=1;py<=years;py++){
+    const insAge=issueAge+py-1;
+    const rate=coiRate(insAge,sex);
+    const srate=SURRENDER[py]||0;
+    const mrate=MGMT[py]||0;
+    let coiSum=0,mgmtSum=0;
+    for(let m=1;m<=12;m++){
+      if(py===1&&m===1) AV+=premium;      // 躉繳：首月一次投入
+      if(AV<=0){ AV=0; lapsed=true; }
+      const netRisk=Math.max(0,face-AV);   // 身故給付=max(保額,帳戶價值)→危險保額
+      const coi=Math.round(netRisk/100000*rate);
+      const fixedFee=(AV>0)?monthlyFixed:0;  // 依保費決定的每月固定費（保單失效後不收）
+      const varFee=AV*mrate;
+      AV=AV-coi-fixedFee-varFee;
+      AV=Math.round(AV*mf);                // 期末帳戶價值每月四捨五入
+      if(AV<0) AV=0;
+      coiSum+=coi; mgmtSum+=fixedFee+varFee;
+    }
+    const avEnd=Math.round(AV);
+    out.push({
+      py, insAge,
+      coi:Math.round(coiSum),
+      mgmt:Math.round(mgmtSum),
+      av:avEnd,
+      sv:Math.round(avEnd*(1-srate)),
+      db:Math.round(Math.max(face,avEnd)),
+      lapsed: lapsed&&avEnd===0
+    });
+  }
+  return out;
+}
+
+const fmt=n=>n.toLocaleString('en-US');
+const pct=r=>{const v=r*100; return (Math.round(v*10)/10).toString()+'%';};
+// IRR：躉繳一次投入(cumPrem)，用第 py 年的帳戶價值(val)換算年化實際報酬率（客戶不解約，看帳戶價值）
+function irrCell(val,cumPrem,py){
+  if(val<=0||cumPrem<=0) return '—';
+  const r=Math.pow(val/cumPrem,1/py)-1;
+  const s=(r*100).toFixed(2)+'%';
+  return r<0?`<span class="neg">${s}</span>`:s;
+}
+// 總報酬率：帳戶價值 ÷ 累積保費 −1（不年化，看整段總共漲多少）
+function totalCell(val,cumPrem){
+  if(val<=0||cumPrem<=0) return '—';
+  const r=val/cumPrem-1;
+  const s=(r*100).toFixed(2)+'%';
+  return r<0?`<span class="neg">${s}</span>`:s;
+}
+// 當年費用(保險成本+保單管理費)佔年度末帳戶價值的比例(客戶不解約→用帳戶價值,不受解約費用影響)
+function feeCell(coi,mgmt,val){
+  if(val<=0) return '—';
+  return ((coi+mgmt)/val*100).toFixed(2)+'%';
+}
+
+function run(){
+  const sex=document.getElementById('sex').value;
+  const age=+document.getElementById('age').value;
+  const face=+document.getElementById('face').value;
+  const prem=+document.getElementById('prem').value;
+  const endage=+document.getElementById('endage').value;
+  const rA=(+document.getElementById('rA').value)/100;   // 使用者輸入 %（如 10 → 0.10）
+  const rB=(+document.getElementById('rB').value)/100;
+  const years=Math.max(1,endage-age+1);
+  checkFace();
+
+  const A=simulate(age,sex,face,prem,rA,years);
+  const B=simulate(age,sex,face,prem,rB,years);
+
+  // 摘要
+  const s=document.getElementById('summary');
+  s.innerHTML=[
+    ['基本保額', fmt(face)+' 元'],
+    ['躉繳目標保險費', fmt(prem)+' 元'],
+    ['投保當年帳戶價值（'+pct(rA)+'）', fmt(A[0].av)+' 元'],
+    ['投保當年解約金（'+pct(rA)+'）', fmt(A[0].sv)+' 元'],
+    ['投保當年壽險保障', fmt(A[0].db)+' 元'],
+  ].map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  document.getElementById('firstyearNote').innerHTML=
+    `投保當年實際用於投資之保費（'${pct(rA)}情境）約 <b>${fmt(prem-A[0].coi-A[0].mgmt)}</b> 元 `+
+    `（＝躉繳保費 ${fmt(prem)} − 首年保險成本 ${fmt(A[0].coi)} − 首年保單管理費 ${fmt(A[0].mgmt)}）。`;
+
+  // 表頭
+  const thead=document.querySelector('#tbl thead');
+  thead.innerHTML=`
+    <tr class="grp">
+      <th rowspan="2">保單<br>年度</th><th rowspan="2">保險<br>年齡</th>
+      <th rowspan="2">躉繳目標<br>保險費</th><th rowspan="2">累積<br>所繳保費</th>
+      <th colspan="8" class="grpA">情境 A ｜ 假設年報酬率 ${pct(rA)}</th>
+      <th colspan="8" class="grpB">情境 B ｜ 假設年報酬率 ${pct(rB)}</th>
+    </tr>
+    <tr>
+      <th class="ha">保險<br>成本</th><th class="ha">保單<br>管理費</th><th class="ha">年度末<br>帳戶價值</th><th class="ha">年度末<br>解約金</th><th class="ha">IRR<br>實際報酬</th><th class="ha">總<br>報酬率</th><th class="ha">費用<br>佔比</th><th class="ha">年度末<br>壽險保障</th>
+      <th class="hb">保險<br>成本</th><th class="hb">保單<br>管理費</th><th class="hb">年度末<br>帳戶價值</th><th class="hb">年度末<br>解約金</th><th class="hb">IRR<br>實際報酬</th><th class="hb">總<br>報酬率</th><th class="hb">費用<br>佔比</th><th class="hb">年度末<br>壽險保障</th>
+    </tr>`;
+
+  const tb=document.querySelector('#tbl tbody');
+  let cumPrem=0;
+  tb.innerHTML=A.map((a,i)=>{
+    const b=B[i];
+    cumPrem = i===0?prem:cumPrem;
+    const premThis = i===0?prem:0;
+    const ms=(a.insAge%5===0)?' milestone':'';
+    const cell=(v,lap)=> lap?`<span class="lapse">${fmt(v)}</span>`:fmt(v);
+    return `<tr class="${ms.trim()}">
+      <td class="c">${a.py}</td><td class="c">${a.insAge}</td>
+      <td>${fmt(premThis)}</td><td>${fmt(cumPrem)}</td>
+      <td class="sc-a">${fmt(a.coi)}</td><td class="sc-a">${fmt(a.mgmt)}</td>
+      <td class="sc-a">${cell(a.av,a.lapsed)}</td><td class="sc-a">${fmt(a.sv)}</td>
+      <td class="sc-a irr">${irrCell(a.av,cumPrem,a.py)}</td><td class="sc-a irr">${totalCell(a.av,cumPrem)}</td><td class="sc-a fee">${feeCell(a.coi,a.mgmt,a.av)}</td>
+      <td class="sc-a">${fmt(a.db)}</td>
+      <td class="sc-b">${fmt(b.coi)}</td><td class="sc-b">${fmt(b.mgmt)}</td>
+      <td class="sc-b">${cell(b.av,b.lapsed)}</td><td class="sc-b">${fmt(b.sv)}</td>
+      <td class="sc-b irr">${irrCell(b.av,cumPrem,b.py)}</td><td class="sc-b irr">${totalCell(b.av,cumPrem)}</td><td class="sc-b fee">${feeCell(b.coi,b.mgmt,b.av)}</td>
+      <td class="sc-b">${fmt(b.db)}</td>
+    </tr>`;
+  }).join('');
+}
+
+run();
+</script>
+</body>
+</html>
